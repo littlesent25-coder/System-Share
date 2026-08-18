@@ -1,0 +1,61 @@
+{
+    "name": "system-share",
+    "version": "1.2.2",
+    "private": true,
+    "description": "Private multi-device file sharing over a local network",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node --watch server.js",
+        "agent": "node agent.js",
+        "test": "node --test",
+        "desktop": "electron .",
+        "desktop:dev": "electron .",
+        "desktop:dir": "electron-builder --dir",
+        "desktop:build": "electron-builder --win nsis",
+        "desktop:smoke": "node tools/desktop-smoke.js",
+        "mobile:smoke": "node tools/mobile-smoke.js",
+        "cast:smoke": "node tools/cast-smoke.js"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "main": "desktop/main.js",
+    "devDependencies": {
+        "electron": "^43.3.0",
+        "electron-builder": "^26.15.3"
+    },
+    "build": {
+        "appId": "com.systemshare.desktop",
+        "productName": "System Share",
+        "asar": true,
+        "npmRebuild": false,
+        "directories": {
+            "output": "dist",
+            "buildResources": "build"
+        },
+        "files": [
+            "desktop/**/*",
+            "public/**/*",
+            "build/icon.svg",
+            "build/icon.png",
+            "server.js",
+            "storage.js",
+            "package.json"
+        ],
+        "win": {
+            "target": [
+                "nsis"
+            ],
+            "icon": "build/icon.png",
+            "artifactName": "System-Share-Setup-${version}-${arch}.${ext}"
+        },
+        "nsis": {
+            "oneClick": false,
+            "allowToChangeInstallationDirectory": true,
+            "createDesktopShortcut": "always",
+            "createStartMenuShortcut": true,
+            "shortcutName": "System Share",
+            "runAfterFinish": true
+        }
+    }
+}

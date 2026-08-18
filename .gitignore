@@ -1,0 +1,10 @@
+data/
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+agent.config.json
+.system-share-agent/
+server-output.log
+server-error.log
+dist/

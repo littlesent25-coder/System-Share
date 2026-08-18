@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>System Share</title>
+  <script src="/theme-init.js?v=1"></script>
+  <link rel="stylesheet" href="/styles.css?v=4">
+  <link rel="stylesheet" href="/advanced.css?v=4">
+  <link rel="stylesheet" href="/theme.css?v=3">
+</head>
+<body>
+  <div class="app-shell" id="app" aria-busy="true">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="System Share home">
+        <span class="brand-mark"><i data-lucide="network"></i></span>
+        <span>System Share</span>
+      </a>
+      <nav class="mode-tabs" aria-label="Workspace">
+        <button class="mode-tab active" data-workspace="sendWorkspace">Send</button>
+        <button class="mode-tab" data-workspace="syncWorkspace">Folders</button>
+        <button class="mode-tab" data-workspace="browseWorkspace">Browse</button>
+        <button class="mode-tab" data-workspace="routesWorkspace">Routes</button>
+        <button class="mode-tab" data-workspace="castWorkspace">Cast</button>
+      </nav>
+      <div class="topbar-status">
+        <span class="connection-dot" id="connectionDot"></span>
+        <span id="connectionText">Connecting</span>
+        <span class="device-identity" id="identity"></span>
+        <button class="icon-button" id="settingsButton" title="Connection settings" aria-label="Connection settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace" id="sendWorkspace">
+      <aside class="devices-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nearby</p>
+            <h2>Devices</h2>
+          </div>
+          <span class="count-badge" id="peerCount">0</span>
+        </div>
+        <p class="panel-note">On this Wi-Fi network</p>
+        <div class="device-list" id="deviceList"></div>
+        <div class="empty-state compact" id="deviceEmpty">
+          <i data-lucide="laptop"></i>
+          <strong>No other devices yet</strong>
+          <span>Open the share address on another laptop.</span>
+        </div>
+        <div class="host-card" id="hostCard" hidden>
+          <div class="host-card-heading">
+            <span>Pairing code</span>
+            <button class="icon-button small" id="copyCode" title="Copy pairing code" aria-label="Copy pairing code"><i data-lucide="copy"></i></button>
+          </div>
+          <strong class="pair-code" id="pairCode"></strong>
+          <div class="address-row">
+            <span id="shareAddress"></span>
+            <button class="icon-button small" id="copyAddress" title="Copy share address" aria-label="Copy share address"><i data-lucide="link"></i></button>
+          </div>
+          <small class="host-help">On a phone, use this exact address. Do not use localhost.</small>
+        </div>
+      </aside>
+
+      <section class="send-panel">
+        <div class="send-heading">
+          <div>
+            <p class="eyebrow">New transfer</p>
+            <h1>Send files</h1>
+          </div>
+          <button class="text-button subtle" id="clearFiles" hidden>Clear</button>
+        </div>
+
+        <div class="recipient-strip" id="recipientStrip">
+          <span class="recipient-placeholder">Select one or more devices</span>
+        </div>
+
+        <button class="drop-zone" id="dropZone" type="button">
+          <span class="drop-icon"><i data-lucide="upload-cloud"></i></span>
+          <strong>Drop files here</strong>
+          <span>or click to browse this laptop</span>
+          <small>Files stay on your local network</small>
+        </button>
+        <input id="fileInput" type="file" multiple hidden>
+
+        <div class="file-queue" id="fileQueue" hidden>
+          <div class="queue-summary">
+            <span id="fileSummary"></span>
+            <span id="sizeSummary"></span>
+          </div>
+          <div class="queue-list" id="queueList"></div>
+        </div>
+
+        <div class="send-footer">
+          <p id="sendHint">Choose devices and files to begin.</p>
+          <button class="primary-button" id="sendButton" disabled>
+            <i data-lucide="send"></i>
+            <span>Send files</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="activity-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live</p>
+            <h2>Transfers</h2>
+          </div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Transfer filters">
+          <button class="tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="tab" data-filter="incoming" role="tab" aria-selected="false">Incoming</button>
+          <button class="tab" data-filter="sent" role="tab" aria-selected="false">Sent</button>
+        </div>
+        <div class="transfer-list" id="transferList"></div>
+        <div class="empty-state" id="transferEmpty">
+          <i data-lucide="arrow-left-right"></i>
+          <strong>No transfers yet</strong>
+          <span>Incoming and sent files will appear here.</span>
+        </div>
+      </aside>
+    </main>
+
+    <main class="feature-workspace" id="syncWorkspace" hidden>
+      <header class="feature-header">
+        <div><p class="eyebrow">Browse or distribute</p><h1>Folder sharing</h1><p>Publish a folder for pull requests, with optional automatic push syncing.</p></div>
+        <span class="capability-status" id="syncCapability">Checking folder access</span>
+      </header>
+      <div class="feature-grid sync-grid">
+        <section class="tool-panel">
+          <div class="tool-heading"><div><h2>Shared source</h2><p>Choose who can browse the folder and whether changes should be pushed.</p></div><i data-lucide="refresh"></i></div>
+          <button class="folder-picker" id="watchFolderButton"><i data-lucide="archive"></i><span><strong id="watchFolderName">Choose source folder</strong><small>Grant read access</small></span></button>
+          <input id="watchFolderFallback" type="file" webkitdirectory directory multiple hidden>
+          <label class="field-label">Default destinations</label>
+          <div class="choice-list" id="syncDeviceList"><span class="inline-empty">Connect another device first.</span></div>
+          <label class="field-label" for="syncDestination">Destination subfolder</label>
+          <input class="control-input" id="syncDestination" placeholder="e.g. Operations/Incoming">
+          <label class="toggle-row"><input type="checkbox" id="publishFolder"><span><strong>Show this folder in Browse</strong><small>Selected devices can browse files and send you a download request for approval.</small></span></label>
+          <label class="toggle-row"><input type="checkbox" id="pushFolderChanges"><span><strong>Also push new and changed files</strong><small>Turn this on only when every change should appear as an incoming Live transfer.</small></span></label>
+          <button class="primary-button wide" id="toggleWatcher" disabled><i data-lucide="refresh"></i><span>Start watching</span></button>
+        </section>
+        <section class="tool-panel">
+          <div class="tool-heading"><div><h2>Receive automation</h2><p>Optional destination for pushed sync files. Browse/Pull does not require this.</p></div><i data-lucide="download"></i></div>
+          <button class="folder-picker" id="receiveFolderButton"><i data-lucide="archive"></i><span><strong id="receiveFolderName">Choose receive folder</strong><small>Grant read and write access</small></span></button>
+          <label class="toggle-row"><input type="checkbox" id="autoReceive"><span><strong>Automatically receive sync files</strong><small>Only transfers addressed to this device are written.</small></span></label>
+          <div class="sync-health">
+            <div><span>Watcher</span><strong id="watcherState">Stopped</strong></div>
+            <div><span>Last scan</span><strong id="lastScan">Never</strong></div>
+            <div><span>Tracked files</span><strong id="trackedFiles">0</strong></div>
+          </div>
+          <div class="event-log" id="syncLog"><p>No sync activity yet.</p></div>
+        </section>
+      </div>
+    </main>
+
+    <main class="feature-workspace" id="browseWorkspace" hidden>
+      <header class="feature-header">
+        <div><p class="eyebrow">Authorized pull</p><h1>Remote folders</h1><p>Browse files explicitly shared with this laptop and request only what you need.</p></div>
+        <button class="action-button" id="refreshShares"><i data-lucide="refresh"></i>Refresh</button>
+      </header>
+      <div class="browser-layout">
+        <aside class="share-sidebar" id="shareList"><div class="inline-empty">No remote folders available.</div></aside>
+        <section class="file-browser">
+          <div class="browser-toolbar">
+            <div><strong id="activeShareName">Select a shared folder</strong><span id="activeShareOwner"></span></div>
+            <input class="control-input search-input" id="shareSearch" type="search" placeholder="Search files">
+          </div>
+          <div class="pull-destination"><label for="pullDestination">Route requested files to</label><input class="control-input" id="pullDestination" placeholder="Optional receive subfolder"></div>
+          <div class="file-table" id="shareFiles"><div class="browser-empty"><i data-lucide="archive"></i><span>Choose a folder to browse its published files.</span></div></div>
+        </section>
+      </div>
+    </main>
+
+    <main class="feature-workspace" id="routesWorkspace" hidden>
+      <header class="feature-header">
+        <div><p class="eyebrow">Distribution policy</p><h1>Smart routes</h1><p>Match automatic tags to devices and destination folders.</p></div>
+      </header>
+      <div class="feature-grid routes-grid">
+        <section class="tool-panel route-builder">
+          <h2>New route</h2>
+          <label class="field-label" for="routeTag">When a file is tagged</label>
+          <select class="control-input" id="routeTag"><option value="document">Document</option><option value="spreadsheet">Spreadsheet</option><option value="image">Image</option><option value="video">Video</option><option value="audio">Audio</option><option value="archive">Archive</option><option value="code">Code</option><option value="other">Other</option></select>
+          <label class="field-label" for="routeRecipients">Send to</label>
+          <select class="control-input multi-select" id="routeRecipients" multiple></select>
+          <label class="field-label" for="routeDestination">Place inside</label>
+          <input class="control-input" id="routeDestination" placeholder="e.g. Finance/Reports">
+          <button class="primary-button wide" id="addRoute"><i data-lucide="arrow-right"></i>Add route</button>
+        </section>
+        <section class="tool-panel route-list-panel">
+          <div class="tool-heading"><div><h2>Active routes</h2><p>Matching routes override the watcher defaults.</p></div><i data-lucide="users"></i></div>
+          <div class="route-list" id="routeList"><div class="inline-empty">No routing rules yet.</div></div>
+          <div class="tag-legend"><span class="smart-tag document">Document</span><span class="smart-tag spreadsheet">Spreadsheet</span><span class="smart-tag image">Image</span><span class="smart-tag video">Video</span><span class="smart-tag audio">Audio</span><span class="smart-tag archive">Archive</span><span class="smart-tag code">Code</span></div>
+        </section>
+      </div>
+    </main>
+
+    <main class="feature-workspace" id="castWorkspace" hidden>
+      <header class="feature-header">
+        <div><p class="eyebrow">Peer-to-peer display</p><h1>Screen casting</h1><p>Share a screen directly with selected devices on this local network.</p></div>
+        <span class="capability-status" id="castCapability">Checking screen access</span>
+      </header>
+      <div class="feature-grid cast-grid">
+        <section class="tool-panel cast-controls">
+          <div class="tool-heading"><div><h2>Choose viewers</h2><p>The stream travels directly between connected devices.</p></div><i data-lucide="monitor-up"></i></div>
+          <div class="choice-list" id="castDeviceList"><span class="inline-empty">Connect another device first.</span></div>
+          <button class="primary-button wide" id="startCast" disabled><i data-lucide="monitor-up"></i><span>Start casting</span></button>
+          <button class="action-button danger wide-action" id="stopCast" hidden>Stop casting</button>
+          <p class="cast-note" id="castStatus">Select at least one viewer.</p>
+        </section>
+        <section class="tool-panel cast-stage">
+          <video id="castVideo" autoplay playsinline muted></video>
+          <div class="browser-empty" id="castEmpty"><i data-lucide="monitor-up"></i><strong>No active screen</strong><span>Start a cast or accept an incoming invitation.</span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="settings-dialog" id="settingsDialog">
+    <form method="dialog">
+      <header class="settings-heading">
+        <div><p class="eyebrow">Preferences</p><h2>Settings</h2></div>
+        <button class="icon-button" value="close" aria-label="Close settings" title="Close settings"><i data-lucide="x"></i></button>
+      </header>
+      <section class="settings-section">
+        <h3>Appearance</h3>
+        <div class="theme-control" role="radiogroup" aria-label="Color theme">
+          <label><input type="radio" name="theme" value="system"><span>System</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+        </div>
+      </section>
+      <section class="settings-section desktop-setting" id="desktopSettings" hidden>
+        <div class="desktop-setting-heading"><div><h3>Desktop app</h3><span id="desktopVersion">Desktop</span></div><button class="action-button" type="button" id="hideToTray">Hide to tray</button></div>
+        <label class="toggle-row"><input type="checkbox" id="launchAtLogin"><span><strong>Start with this computer</strong><small>Keep System Share available after signing in.</small></span></label>
+      </section>      <section class="settings-section device-setting">
+        <div><h3>Device</h3><span id="settingsDeviceName">This laptop</span></div>
+        <button class="action-button" type="button" id="renameDevice">Rename</button>
+      </section>
+    </form>
+  </dialog>
+  <dialog class="connect-dialog" id="connectDialog">
+    <form method="dialog" id="connectForm">
+      <div class="dialog-mark"><i data-lucide="network"></i></div>
+      <p class="eyebrow">Local connection</p>
+      <h2>Join System Share</h2>
+      <p class="dialog-copy">Name this laptop so nearby people know where they are sending files.</p>
+      <label>
+        <span>Device name</span>
+        <input id="deviceName" name="deviceName" maxlength="40" autocomplete="off" placeholder="e.g. Thomas's laptop" required>
+      </label>
+      <label id="codeField">
+        <span>Pairing code</span>
+        <input id="codeInput" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6 digits" required>
+      </label>
+      <p class="form-error" id="connectError" role="alert"></p>
+      <button class="primary-button wide" value="default" type="submit">
+        <span>Join network</span>
+        <i data-lucide="arrow-right"></i>
+      </button>
+    </form>
+  </dialog>
+
+  <dialog class="connect-dialog" id="castInviteDialog">
+    <form method="dialog">
+      <div class="dialog-mark"><i data-lucide="monitor-up"></i></div>
+      <p class="eyebrow">Screen cast invitation</p>
+      <h2>View shared screen?</h2>
+      <p class="dialog-copy" id="castInviteText">A connected device wants to share its screen.</p>
+      <div class="transfer-actions">
+        <button class="action-button" value="cancel" type="button" id="declineCast">Decline</button>
+        <button class="primary-button" value="default" type="button" id="acceptCast">View screen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="connect-dialog" id="pullRequestDialog">
+    <form method="dialog">
+      <div class="dialog-mark"><i data-lucide="file-down"></i></div>
+      <p class="eyebrow">File access request</p>
+      <h2>Allow this download?</h2>
+      <p class="dialog-copy" id="pullRequestText">A connected device requested a file from your shared folder.</p>
+      <p class="form-error" id="pullRequestError" role="alert"></p>
+      <div class="transfer-actions">
+        <button class="action-button" value="cancel" type="button" id="declinePullRequest">Decline request</button>
+        <button class="primary-button" value="default" type="button" id="acceptPullRequest">Accept request</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="/icons.js"></script>
+  <script src="/app.js?v=5"></script>
+  <script src="/advanced.js?v=5"></script>
+  <script src="/cast.js?v=3"></script>
+  <script src="/desktop-renderer.js?v=2"></script>
+</body>
+</html>

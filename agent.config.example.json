@@ -1,0 +1,32 @@
+{
+  "autoApprovePullRequests": false,
+  "server": "http://192.168.1.20:4173",
+  "code": "123456",
+  "name": "Operations sync agent",
+  "receiveFolder": "C:\\System Share\\Incoming",
+  "autoReceive": true,
+  "scanIntervalMs": 5000,
+  "watchFolders": [
+    {
+      "name": "Operations documents",
+      "path": "C:\\System Share\\Operations",
+      "recipients": ["Branch sync agent"],
+      "destination": "Operations",
+      "publish": true,
+      "routes": [
+        {
+          "id": "finance-sheets",
+          "tags": ["spreadsheet"],
+          "recipients": ["Finance sync agent"],
+          "destination": "Finance\\Reports"
+        },
+        {
+          "id": "creative-assets",
+          "tags": ["image", "video"],
+          "recipients": ["Creative sync agent"],
+          "destination": "Creative\\Assets"
+        }
+      ]
+    }
+  ]
+}
